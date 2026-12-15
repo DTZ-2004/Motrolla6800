@@ -4,7 +4,7 @@ import Hardware.*;
 import javax.swing.JPanel;
 
 // COSC 3P92 Final Project - Phase 3
-// Arya Trivedi and Dylan Zeriva
+// Arya Trivedi and Dylan Zireva
 //
 // The four arrow buttons (custom input), arranged like a D-pad:
 //

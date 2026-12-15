@@ -4,7 +4,7 @@ import javax.swing.*;
 import  Hardware.*;
 
 // COSC 3P92 Final Project - Phase 3
-// Arya Trivedi and Dylan Zeriva
+// Arya Trivedi and Dylan Zireva
 //
 // The hex keypad buttons, laid out like the ET-3400:
 //

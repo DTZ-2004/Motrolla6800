@@ -4,7 +4,7 @@ import Hardware.*;
 import javax.swing.*;
 
 // COSC 3P92 Final Project - Phase 3
-// Arya Trivedi and Dylan Zeriva
+// Arya Trivedi and Dylan Zireva
 //
 // Memory viewer: type a start address, see 16 rows x 16 bytes, e.g.
 //   0000: 86 3F 8B 05 ...

@@ -5,7 +5,7 @@ import java.awt.*;
 import javax.swing.JPanel;
 
 // COSC 3P92 Final Project - Phase 3
-// Arya Trivedi and Dylan Zeriva
+// Arya Trivedi and Dylan Zireva
 //
 // Draws the six 7-segment digits (plus decimal points) from SegmentDisplay.
 // Segment positions in one digit:

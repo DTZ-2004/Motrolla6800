@@ -4,7 +4,7 @@ import Hardware.*;
 import javax.swing.*;
 
 // COSC 3P92 Final Project - Phase 3
-// Arya Trivedi and Dylan Zeriva
+// Arya Trivedi and Dylan Zireva
 //
 // Shows the CPU's registers and flags, e.g.
 //   A: 0F   B: 00   X: 001E   SP: 0FF8   PC: 0010
