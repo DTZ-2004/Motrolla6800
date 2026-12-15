@@ -10,9 +10,9 @@ package Hardware;
 public class CPU {
 
     // Interrupt vector addresses (high byte first, then low byte)
-    //public static final int VECTOR_IRQ = 0xFFF8;
+    public static final int VECTOR_IRQ = 0xFFF8;
     public static final int VECTOR_SWI = 0xFFFA;
-    //public static final int VECTOR_NMI = 0xFFFC;
+    public static final int VECTOR_NMI = 0xFFFC;
     public static final int VECTOR_RESET = 0xFFFE;
 
     // Registers
@@ -22,8 +22,13 @@ public class CPU {
     // Flags (condition code register)
     private boolean H, I, N, Z, V, C;
 
-    private boolean waiting;    // true after WAI (Hardware.CPU stops until an interrupt)
+    private boolean waiting;    // true after WAI (CPU stops until an interrupt)
     private boolean halted;     // true after an invalid opcode
+
+    // Interrupt inputs. Devices set these from the Swing thread while the CPU
+    // runs on its own thread, so they're volatile.
+    private volatile boolean irqLine;    // IRQ pin: held high while a device wants service
+    private volatile boolean nmiPending; // NMI: one request, cleared once it's taken
     private Memory memory;
 
     public CPU(Memory memory) {
@@ -43,15 +48,55 @@ public class CPU {
         I = true;       // interrupts MASKED (blocked)
         waiting = false;
         halted = false;
+        irqLine = false;
+        nmiPending = false;
     }
 
-    // Run ONE instruction: fetch the opcode, then decode and execute it
+    // Run ONE instruction: fetch the opcode, then decode and execute it.
+    // Interrupts are checked first, between instructions, like the real chip.
     public void step() {
-        if (waiting || halted) {
-            return; // Hardware.CPU is stopped
+        if (halted) {
+            return; // CPU is stopped for good (until reset)
+        }
+        if (nmiPending) {               // NMI can't be masked
+            nmiPending = false;
+            interrupt(VECTOR_NMI);
+            return;
+        }
+        if (irqLine && !I) {            // IRQ only when the I flag is clear
+            interrupt(VECTOR_IRQ);
+            return;
+        }
+        if (waiting) {
+            return; // after WAI: sit here until an interrupt arrives
         }
         int opcode = fetchByte();
         execute(opcode);
+    }
+
+    // ---------- Interrupts ----------
+
+    // A device raises (true) or drops (false) the IRQ line.
+    // The line stays up until the device is serviced, so the program must
+    // acknowledge the device (e.g. read its register) inside the handler.
+    public void setIrq(boolean active) {
+        irqLine = active;
+    }
+
+    // Request a non-maskable interrupt (taken before the next instruction).
+    public void nmi() {
+        nmiPending = true;
+    }
+
+    // Take an interrupt: save the registers (WAI already did that), mask
+    // IRQs, and jump to the address stored at the vector.
+    private void interrupt(int vector) {
+        if (!waiting) {
+            pushAll();
+        }
+        waiting = false;
+        I = true;
+        PC = read16(vector);
     }
 
     // Keep stepping until WAI, an invalid opcode, or the step limit
@@ -74,7 +119,7 @@ public class CPU {
     // Testing helper (not real hardware): carry on after a WAI without an
     // interrupt. Pulls back what WAI pushed (same order as RTI) and keeps going at the instruction after the WAI.
 
-    // NOT real hardware: on the 6800 only an interrupt wakes the Hardware.CPU from WAI.
+    // NOT real hardware: on the 6800 only an interrupt wakes the CPU from WAI.
     // This lets us continue past a WAI during testing, like an RTI would.
     public void resumeFromWait() {
         if (!waiting) {
@@ -90,6 +135,13 @@ public class CPU {
     }
 
     // ---------- Getters / setters for the UI ----------
+    public int getA() { return A; }
+    public int getB() { return B; }
+    public int getX() { return X; }
+    public int getSP() { return SP; }
+    public int getPC() { return PC; }
+    public boolean isWaiting() { return waiting; }
+    public boolean isHalted() { return halted; }
     public void setPC(int value) { PC = value & 0xFFFF; waiting = false; halted = false; }
 
     // Flags packed into one byte: 1 1 H I N Z V C
@@ -486,7 +538,7 @@ public class CPU {
             case 0x5D: tst(B); break;                           // TSTB
             case 0x5F: B = clr(); break;                        // CLRB
 
-            // ===== Hardware.Memory  =====
+            // ===== Memory  =====
             case 0x60: addr = indexed(); memory.write(addr, neg(mem(addr))); break;  // NEG idx
             case 0x63: addr = indexed(); memory.write(addr, com(mem(addr))); break;  // COM idx
             case 0x64: addr = indexed(); memory.write(addr, lsr(mem(addr))); break;  // LSR idx
@@ -500,7 +552,7 @@ public class CPU {
             case 0x6E: PC = indexed(); break;                                         // JMP idx
             case 0x6F: memory.write(indexed(), clr()); break;                         // CLR idx
 
-            // ===== Hardware.Memory (extended) =====
+            // ===== Memory (extended) =====
             case 0x70: addr = extended(); memory.write(addr, neg(mem(addr))); break; // NEG ext
             case 0x73: addr = extended(); memory.write(addr, com(mem(addr))); break; // COM ext
             case 0x74: addr = extended(); memory.write(addr, lsr(mem(addr))); break; // LSR ext
@@ -646,7 +698,7 @@ public class CPU {
             default:
                 PC = (PC - 1) & 0xFFFF; // leave PC pointing at the bad opcode
                 halted = true;
-                System.out.printf("Invalid opcode %02X at %04X - Hardware.CPU halted.%n", opcode, PC);
+                System.out.printf("Invalid opcode %02X at %04X - CPU halted.%n", opcode, PC);
         }
     }
 }

@@ -12,16 +12,16 @@ public class LedBar implements IODevice {
 
     public static final int ADDRESS = 0xC300;
 
-    // volatile: the Hardware.CPU thread writes it, the Swing thread reads it to draw
+    // volatile: the CPU thread writes it, the Swing thread reads it to draw
     private volatile int value; // current LED pattern (0-255)
 
-    // Hardware.CPU reads the LED register: return the current pattern.
+    // CPU reads the LED register: return the current pattern.
     @Override
     public int read(int address) {
         return value;
     }
 
-    // Hardware.CPU writes a new pattern: store it (keep it 8-bit).
+    // CPU writes a new pattern: store it (keep it 8-bit).
     @Override
     public void write(int address, int value) {
         this.value = value & 0xFF;

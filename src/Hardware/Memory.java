@@ -1,7 +1,7 @@
 package Hardware;
 
-// Hardware.Memory: the 6800's 64 KB address space ($0000-$FFFF).
-// Each address is RAM, ROM (read-only for the Hardware.CPU) or mapped to an Hardware.IODevice.
+// Memory: the 6800's 64 KB address space ($0000-$FFFF).
+// Each address is RAM, ROM (read-only for the CPU) or mapped to an IODevice.
 public class Memory {
 
     public static final int SIZE = 0x10000; // 64 KB
@@ -9,7 +9,7 @@ public class Memory {
     private boolean[] isRom;
     private IODevice[] devices;
 
-    // Hardware.CPU writes go through write(): ROM is protected here.
+    // CPU writes go through write(): ROM is protected here.
 // The loader uses load() instead, so an S19 file can still fill ROM.
     public Memory() {
 
@@ -18,9 +18,9 @@ public class Memory {
         devices = new IODevice[SIZE];
     }
 
-    // ---------- What the Hardware.CPU uses ----------
+    // ---------- What the CPU uses ----------
 
-    // Hardware.CPU read: devices first, otherwise the stored
+    // CPU read: devices first, otherwise the stored
     public int read(int address) {
         address &= 0xffff; // Keep it in $0000-$FFFF
         if (devices[address] != null) {
@@ -30,7 +30,7 @@ public class Memory {
         return data[address];
     }
 
-    // Hardware.CPU write: devices first, ROM is ignored, otherwise store the byte
+    // CPU write: devices first, ROM is ignored, otherwise store the byte
     public void write(int address, int value) {
         address &= 0xffff;
         if (devices[address] != null) {
@@ -56,10 +56,10 @@ public class Memory {
     }
 
 
-    // ---------- Used by the loader and the UI (not the Hardware.CPU) ----------
+    // ---------- Used by the loader and the UI (not the CPU) ----------
 
     // Put a byte in memory directly, even into ROM. If asRom is true,
-    // the address is also marked read-only for the Hardware.CPU from now on.
+    // the address is also marked read-only for the CPU from now on.
     public void load(int address, int value, boolean asRom) {
         address &= 0xFFFF;
         data[address] = value & 0xFF;
@@ -70,6 +70,15 @@ public class Memory {
     public void poke(int address, int value) {
         address &= 0xFFFF;
         data[address] = value & 0xFF;
+    }
+
+    // Look at a byte for the UI without side effects on devices.
+    public int peek(int address) {
+        address &= 0xFFFF;
+        if (devices[address] != null) {
+            return devices[address].peek(address) & 0xFF;
+        }
+        return data[address];
     }
 
     public boolean isRom(int address) {return isRom[address & 0xFFFF];}

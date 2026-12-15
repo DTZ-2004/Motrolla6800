@@ -5,7 +5,7 @@ import GUI.MainWindow;
 import javax.swing.SwingUtilities;
 
 // COSC 3P92 Final Project - Phase 3
-// Arya Trivedi and Dylan Zeriva
+// Arya Trivedi and Dylan Zireva
 //
 // Builds the computer and opens the GUI.
 public class Main {

@@ -19,7 +19,7 @@ public class S19Loader {
 
     // Reads an S19 file line by line and puts its bytes into memory.
     // S0 = header (skip), S1 = data (load the bytes), S9 = end of file (stop).
-    // asRom = true marks the loaded bytes as ROM so the Hardware.CPU can't overwrite them.
+    // asRom = true marks the loaded bytes as ROM so the CPU can't overwrite them.
     // Returns a Result describing what was loaded.
     public static Result load(String path, Memory memory, boolean asRom) throws IOException {
         Result result = new Result();
