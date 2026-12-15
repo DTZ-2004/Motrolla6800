@@ -1,3 +1,5 @@
+package Hardware;
+
 // The Motorola 6800 processor.
 //
 // Holds the registers and flags, and runs the fetch -> decode -> execute loop.
@@ -20,7 +22,7 @@ public class CPU {
     // Flags (condition code register)
     private boolean H, I, N, Z, V, C;
 
-    private boolean waiting;    // true after WAI (CPU stops until an interrupt)
+    private boolean waiting;    // true after WAI (Hardware.CPU stops until an interrupt)
     private boolean halted;     // true after an invalid opcode
     private Memory memory;
 
@@ -46,7 +48,7 @@ public class CPU {
     // Run ONE instruction: fetch the opcode, then decode and execute it
     public void step() {
         if (waiting || halted) {
-            return; // CPU is stopped
+            return; // Hardware.CPU is stopped
         }
         int opcode = fetchByte();
         execute(opcode);
@@ -72,7 +74,7 @@ public class CPU {
     // Testing helper (not real hardware): carry on after a WAI without an
     // interrupt. Pulls back what WAI pushed (same order as RTI) and keeps going at the instruction after the WAI.
 
-    // NOT real hardware: on the 6800 only an interrupt wakes the CPU from WAI.
+    // NOT real hardware: on the 6800 only an interrupt wakes the Hardware.CPU from WAI.
     // This lets us continue past a WAI during testing, like an RTI would.
     public void resumeFromWait() {
         if (!waiting) {
@@ -484,7 +486,7 @@ public class CPU {
             case 0x5D: tst(B); break;                           // TSTB
             case 0x5F: B = clr(); break;                        // CLRB
 
-            // ===== Memory  =====
+            // ===== Hardware.Memory  =====
             case 0x60: addr = indexed(); memory.write(addr, neg(mem(addr))); break;  // NEG idx
             case 0x63: addr = indexed(); memory.write(addr, com(mem(addr))); break;  // COM idx
             case 0x64: addr = indexed(); memory.write(addr, lsr(mem(addr))); break;  // LSR idx
@@ -498,7 +500,7 @@ public class CPU {
             case 0x6E: PC = indexed(); break;                                         // JMP idx
             case 0x6F: memory.write(indexed(), clr()); break;                         // CLR idx
 
-            // ===== Memory (extended) =====
+            // ===== Hardware.Memory (extended) =====
             case 0x70: addr = extended(); memory.write(addr, neg(mem(addr))); break; // NEG ext
             case 0x73: addr = extended(); memory.write(addr, com(mem(addr))); break; // COM ext
             case 0x74: addr = extended(); memory.write(addr, lsr(mem(addr))); break; // LSR ext
@@ -644,7 +646,7 @@ public class CPU {
             default:
                 PC = (PC - 1) & 0xFFFF; // leave PC pointing at the bad opcode
                 halted = true;
-                System.out.printf("Invalid opcode %02X at %04X - CPU halted.%n", opcode, PC);
+                System.out.printf("Invalid opcode %02X at %04X - Hardware.CPU halted.%n", opcode, PC);
         }
     }
 }

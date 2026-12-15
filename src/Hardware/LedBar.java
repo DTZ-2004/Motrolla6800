@@ -1,3 +1,5 @@
+package Hardware;
+
 // COSC 3P92 Final Project - Phase 3
 // Arya Trivedi and Dylan Zireva
 //
@@ -10,25 +12,29 @@ public class LedBar implements IODevice {
 
     public static final int ADDRESS = 0xC300;
 
-    private int value; // current LED pattern (0-255)
+    // volatile: the Hardware.CPU thread writes it, the Swing thread reads it to draw
+    private volatile int value; // current LED pattern (0-255)
 
-    // CPU reads the LED register: return the current pattern.
+    // Hardware.CPU reads the LED register: return the current pattern.
     @Override
     public int read(int address) {
-        return 0;
+        return value;
     }
 
-    // CPU writes a new pattern: store it (keep it 8-bit).
+    // Hardware.CPU writes a new pattern: store it (keep it 8-bit).
     @Override
     public void write(int address, int value) {
+        this.value = value & 0xFF;
     }
 
     // The GUI asks whether LED i is on (i = 0 leftmost ... 7 rightmost).
+    // LED 0 is bit 7, LED 7 is bit 0.
     public boolean isOn(int i) {
-        return false;
+        return (value & (0x80 >> i)) != 0;
     }
 
     // Turn every LED off (used on reset).
     public void clear() {
+        value = 0;
     }
 }

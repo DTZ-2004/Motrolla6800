@@ -1,3 +1,7 @@
+package GUI;
+
+import Hardware.Computer;
+
 import javax.swing.JFrame;
 import javax.swing.Timer;
 
@@ -10,15 +14,15 @@ import javax.swing.Timer;
 //   | File: Load Program... | Load ROM... | Exit                 |   <- menu bar
 //   | [Reset] [Run] [Stop] [Step]   Speed: [-----slider-----]    |   <- buttons
 //   +------------------------------+----------------------------+
-//   |  DisplayPanel (6 digits)     |  RegisterPanel             |
-//   |  LedPanel (8 LEDs)           |  A B X SP PC  H I N Z V C  |
+//   |  GUI.DisplayPanel (6 digits)     |  GUI.RegisterPanel             |
+//   |  GUI.LedPanel (8 LEDs)           |  A B X SP PC  H I N Z V C  |
 //   +------------------------------+----------------------------+
-//   |  KeypadPanel (RESET + 0-F)   |  MemoryPanel               |
-//   |  ArrowPanel (4 arrows)       |  [address] 16 x 16 bytes   |
+//   |  GUI.KeypadPanel (RESET + 0-F)   |  GUI.MemoryPanel               |
+//   |  GUI.ArrowPanel (4 arrows)       |  [address] 16 x 16 bytes   |
 //   +------------------------------+----------------------------+
 //
 // A Swing Timer redraws everything 30 times a second, so the display and
-// LEDs update while the CPU runs on its own thread.
+// LEDs update while the Hardware.CPU runs on its own thread.
 
 public class MainWindow extends JFrame {
 
@@ -32,7 +36,7 @@ public class MainWindow extends JFrame {
     private Timer timer;
 
     public MainWindow(Computer computer) {
-        super("Computer -> Motorola 6800 ET-3400 Emulator");
+        super("Hardware.Computer -> Motorola 6800 ET-3400 Emulator");
         this.computer = computer;
 
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);

@@ -1,3 +1,7 @@
+package Hardware;
+
+import GUI.MainWindow;
+
 import javax.swing.SwingUtilities;
 
 // COSC 3P92 Final Project - Phase 3
