@@ -1,12 +1,7 @@
 package GUI;
 
-import Hardware.LedBar;
-
-import java.awt.Color;
-import java.awt.Dimension;
-import java.awt.Graphics;
-import java.awt.Graphics2D;
-import java.awt.RenderingHints;
+import Hardware.*;
+import java.awt.*;
 import javax.swing.JPanel;
 
 // COSC 3P92 Final Project - Phase 3

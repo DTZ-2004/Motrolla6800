@@ -1,6 +1,6 @@
 package GUI;
 
-import Hardware.Computer;
+import Hardware.*;
 
 import javax.swing.JFrame;
 import javax.swing.Timer;
