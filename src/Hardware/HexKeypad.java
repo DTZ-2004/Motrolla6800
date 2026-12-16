@@ -73,11 +73,6 @@ public class HexKeypad implements IODevice {
         pressed &= ~(1 << (key & 0xF));
     }
 
-    // GUI: is this key held down? (to draw the button as pressed)
-    public boolean isPressed(int key) {
-        return (pressed & (1 << (key & 0xF))) != 0;
-    }
-
     // Let go of every key (used on reset).
     public synchronized void clear() {
         pressed = 0;

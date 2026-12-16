@@ -83,11 +83,6 @@ public class CPU {
         irqLine = active;
     }
 
-    // Request a non-maskable interrupt (taken before the next instruction).
-    public void nmi() {
-        nmiPending = true;
-    }
-
     // Take an interrupt: save the registers (WAI already did that), mask
     // IRQs, and jump to the address stored at the vector.
     private void interrupt(int vector) {
@@ -99,40 +94,6 @@ public class CPU {
         PC = read16(vector);
     }
 
-    // Keep stepping until WAI, an invalid opcode, or the step limit
-    // (the limit stops an endless loop from freezing the UI).
-    // Returns how many instructions were run.
-    public int run(int maxSteps) {
-        int steps = 0;
-        while (!waiting && !halted && steps < maxSteps) {
-            step();
-            steps++;
-        }
-        return steps;
-    }
-
-    // Same as run(maxSteps), with a limit of 1,000,000 instructions
-    public int run() {
-        return run(1_000_000);
-    }
-
-    // Testing helper (not real hardware): carry on after a WAI without an
-    // interrupt. Pulls back what WAI pushed (same order as RTI) and keeps going at the instruction after the WAI.
-
-    // NOT real hardware: on the 6800 only an interrupt wakes the CPU from WAI.
-    // This lets us continue past a WAI during testing, like an RTI would.
-    public void resumeFromWait() {
-        if (!waiting) {
-            return; // not waiting, nothing to do
-        }
-
-        setCCR(pull());
-        B = pull();
-        A = pull();
-        X = pullWord();   // high byte comes off first
-        PC = pullWord();
-        waiting = false;
-    }
 
     // ---------- Getters / setters for the UI ----------
     public int getA() { return A; }
@@ -164,16 +125,6 @@ public class CPU {
         Z = (ccr & 0x04) != 0;
         V = (ccr & 0x02) != 0;
         C = (ccr & 0x01) != 0;
-    }
-
-    // Registers and flags as a string, for the UI
-    public String getState() {
-        String status = halted ? "  [HALTED: invalid opcode]" : waiting ? "  [WAI: waiting]" : "";
-
-        //
-        return String.format("A=%02X B=%02X X=%04X SP=%04X PC=%04X  CCR=%02X (H=%d I=%d N=%d Z=%d V=%d C=%d)%s",
-                A, B, X, SP, PC, getCCR(),
-                H ? 1 : 0, I ? 1 : 0, N ? 1 : 0, Z ? 1 : 0, V ? 1 : 0, C ? 1 : 0, status);
     }
 
     // ---------- Helpers: fetching and memory ----------

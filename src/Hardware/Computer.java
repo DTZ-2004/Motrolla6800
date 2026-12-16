@@ -18,9 +18,11 @@ import java.io.IOException;
 //   so the CPU thread and the GUI never change things at the same time.
 //
 // Memory map (I/O):
-//   $C300        LedBar        (custom output, 8 LEDs)
-//   $C301        ArrowButtons  (custom input, 4 arrows, IRQ)
-//   TODO: SegmentDisplay and HexKeypad once their addresses are set
+//   $C000-$C0FF  HexKeypad      (polled)
+//   $C100-$C1FF  SegmentDisplay (6 digits)
+//   $C200        ArrowButtons   (custom input, 4 arrows, IRQ)
+//   $C300        LedBar         (custom output, 8 LEDs)
+
 public class Computer {
 
     public static final int MIN_SPEED = 1;          // instructions per second
@@ -53,6 +55,7 @@ public class Computer {
         memory.attach(leds, LedBar.ADDRESS, LedBar.ADDRESS);
         memory.attach(arrows, ArrowButtons.ADDRESS, ArrowButtons.ADDRESS);
         memory.attach(keypad, HexKeypad.START, HexKeypad.END);
+        memory.attach(display, SegmentDisplay.START, SegmentDisplay.END);
 
         cpu.reset();
     }
@@ -72,6 +75,7 @@ public class Computer {
     // If the computer is running, it keeps running from the new PC.
     public synchronized void reset() {
         leds.clear();
+        display.clear();
         arrows.clear();
         keypad.clear();
         cpu.reset();
@@ -119,14 +123,6 @@ public class Computer {
     // Instructions per second, clamped to MIN_SPEED..MAX_SPEED.
     public void setSpeed(int instructionsPerSecond) {
         speed = Math.max(MIN_SPEED, Math.min(MAX_SPEED, instructionsPerSecond));
-    }
-
-    public int getSpeed() {
-        return speed;
-    }
-
-    public long getInstructionCount() {
-        return instructionCount;
     }
 
     // Load a user program (S19) into RAM. If the file has a start address

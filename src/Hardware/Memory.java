@@ -66,12 +66,6 @@ public class Memory {
         isRom[address] = asRom;
     }
 
-    // Change one byte from the UI. Works on RAM and ROM.
-    public void poke(int address, int value) {
-        address &= 0xFFFF;
-        data[address] = value & 0xFF;
-    }
-
     // Look at a byte for the UI without side effects on devices.
     public int peek(int address) {
         address &= 0xFFFF;
@@ -82,14 +76,5 @@ public class Memory {
     }
 
     public boolean isRom(int address) {return isRom[address & 0xFFFF];}
-
-    // Wipe RAM only (ROM keeps its contents)
-    public void clearRam(){
-        for (int a = 0; a < SIZE; a++) {
-            if (!isRom(a)) {
-                data[a] = 0;
-            }
-        }
-    }
 
 }

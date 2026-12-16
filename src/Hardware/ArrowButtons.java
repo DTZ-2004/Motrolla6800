@@ -11,14 +11,14 @@ package Hardware;
 // Presses are "latched": a quick click isn't missed even if the CPU is busy,
 // and two arrows pressed before the CPU reads show up together.
 //
-// Reading $C301 returns the latched bits, then clears them and drops IRQ.
+// Reading 0xC200 returns the latched bits, then clears them and drops IRQ.
 // That read is the program's "acknowledge", so a handler looks like:
 //
-//   ARROWS  LDAA $C301   ; which arrows? (also clears the request)
+//   ARROWS  LDAA 0xC200   ; which arrows? (also clears the request)
 //           ...          ; react to the bits in A
 //           RTI
 //
-// Writes to $C301 are ignored.
+// Writes to 0xC200 are ignored.
 public class ArrowButtons implements IODevice {
 
     public static final int ADDRESS = 0xC200;
